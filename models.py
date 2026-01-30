@@ -84,7 +84,6 @@ class NomorTicket(db.Model):
     label_case = db.Column(db.String(20), nullable=True)
 
     closed_by = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=True)
-    closed_by_user = db.relationship('User', foreign_keys=[closed_by])
     
     change_date = db.Column(db.DateTime, default=lambda: datetime.now(JAKARTA_TZ))
     closed_date = db.Column(db.DateTime, nullable=True)
@@ -116,7 +115,7 @@ class History(db.Model):
     tahapan = db.Column(db.String(100), nullable=True)
     nama_os = db.Column(db.String(100), nullable=True)
     catatan = db.Column(db.String(100), nullable=True)       
-    create_by = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)  
+    create_by = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=True)  
 
     user = db.relationship('User', backref=db.backref('histories', lazy=True))
 

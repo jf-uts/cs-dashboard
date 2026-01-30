@@ -3684,7 +3684,7 @@ def close_nomor_ticket(nomor_ticket_id):
     nomor_ticket = NomorTicket.query.get_or_404(nomor_ticket_id)
 
     # Read input from form
-    selected_str = request.form.get("select_closed_date", "").strip()
+    selected_str = request.form.get("close_date", "").strip()
 
     # Backend validation (must-have)
     if not selected_str:

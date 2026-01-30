@@ -491,6 +491,8 @@
                                         <div class="d-flex gap-3">
                                             <form id="closeNomorTicketForm-{{ nomor_ticket.id }}" method="POST"
                                                 action="{{ url_for('close_nomor_ticket', nomor_ticket_id=nomor_ticket.id) }}">
+                                                <input type="hidden" name="close_date"
+                                                    id="close_date_hidden-{{ nomor_ticket.id }}">
                                                 <button type="button" class="btn btn-danger"
                                                     id="closeNomorTicketBtn-{{ nomor_ticket.id }}">
                                                     Close Nomor Ticket
@@ -499,28 +501,29 @@
 
                                             <script>
                                                 document.getElementById("closeNomorTicketBtn-{{ nomor_ticket.id }}")?.addEventListener("click", function () {
-                                                    // Get today's date in YYYY-MM-DD (for input[type=date])
                                                     const today = new Date();
-                                                    const yyyy = today.getFullYear();
-                                                    const mm = String(today.getMonth() + 1).padStart(2, "0");
-                                                    const dd = String(today.getDate()).padStart(2, "0");
-                                                    const todayStr = `${yyyy}-${mm}-${dd}`;
+                                                    const todayStr = today.toISOString().slice(0, 10);
+
                                                     Swal.fire({
                                                         title: "Apakah Anda yakin?",
-                                                        text: "Semua ticket akan ditutup dan ditandai sebagai selesai.",
+                                                        text: "Ticket ini akan ditutup dan ditandai sebagai selesai.",
                                                         icon: "warning",
                                                         showCancelButton: true,
                                                         confirmButtonColor: "#d33",
                                                         cancelButtonColor: "#6c757d",
                                                         confirmButtonText: "Ya, Tutup!",
                                                         cancelButtonText: "Batal",
-                                                        // Date input
-                                                        input: "date",
-                                                        inputLabel: "Tanggal close tiket",
-                                                        inputValue: todayStr,
 
-                                                        // Validate: required + not future
-                                                        preConfirm: (value) => {
+                                                        html: `
+    <label for="close_date" style="display:block; text-align:left; margin:8px 0 4px;">
+      Tanggal close tiket
+    </label>
+    <input id="close_date" type="date" class="swal2-input" value="${todayStr}" max="${todayStr}" style="display:block;">
+  `,
+
+                                                        preConfirm: () => {
+                                                            const value = document.getElementById("close_date").value;
+
                                                             if (!value) {
                                                                 Swal.showValidationMessage("Tanggal close tiket wajib diisi.");
                                                                 return false;
@@ -530,11 +533,13 @@
                                                                 return false;
                                                             }
                                                             return value;
-                                                        }).then((result) => {
-                                                            if (result.isConfirmed) {
-                                                                document.getElementById("closeNomorTicketForm-{{ nomor_ticket.id }}").submit();
-                                                            }
-                                                        });
+                                                        }
+                                                    }).then((result) => {
+                                                        if (result.isConfirmed) {
+                                                            document.getElementById("close_date_hidden-{{ nomor_ticket.id }}").value = result.value;
+                                                            document.getElementById("closeNomorTicketForm-{{ nomor_ticket.id }}").submit();
+                                                        }
+                                                    });
                                                 });
                                             </script>
                                             <a href="#" class="btn btn-info" data-bs-toggle="modal"

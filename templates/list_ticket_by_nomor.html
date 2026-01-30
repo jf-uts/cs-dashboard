@@ -20,7 +20,6 @@
     <link href="../static/assets/plugins/custom/datatables/datatables.bundle.css" rel="stylesheet" type="text/css" />
     <link href="../static/assets/plugins/global/plugins.bundle.css" rel="stylesheet" type="text/css" />
     <link href="../static/assets/css/style.bundle.css" rel="stylesheet" type="text/css" />
-
 </head>
 
 <body id="kt_body"
@@ -494,9 +493,11 @@
                                         <div>
                                             <form id="closeTicketForm2" method="POST"
                                                 action="{{ url_for('close_nomor_ticket', nomor_ticket_id=nomor_ticket.id) }}">
+
+                                                <input type="hidden" name="close_date" id="close_date_hidden_2">
+
                                                 {% if nomor_ticket.status == "close" %}
-                                                <button type="button" class="btn btn-secondary" id="closeTicketBtn2"
-                                                    disabled>
+                                                <button type="button" class="btn btn-secondary" disabled>
                                                     Ticket Closed
                                                 </button>
                                                 {% else %}
@@ -594,8 +595,8 @@
                                                     {% if nomor_ticket.status == "close" %}
                                                     <div class="text-muted fw-bold">
                                                         Tanggal Ticket Closed : {{
-                                                        nomor_ticket.select_closed_date.strftime('%Y-%m-%d') if
-                                                        nomor_ticket.select_closed_date else '-' }}
+                                                        nomor_ticket.closed_date.strftime('%Y-%m-%d') if
+                                                        nomor_ticket.closed_date else '-' }}
                                                     </div>
                                                     {% endif %}
                                                 </div>
@@ -1547,99 +1548,97 @@
         });
     </script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-
-
     <script>
         document.getElementById("closeTicketBtn2").addEventListener("click", function () {
+            // Get today's date in YYYY-MM-DD (for input[type=date])
+            const today = new Date();
+            const yyyy = today.getFullYear();
+            const mm = String(today.getMonth() + 1).padStart(2, "0");
+            const dd = String(today.getDate()).padStart(2, "0");
+            const todayStr = `${yyyy}-${mm}-${dd}`;
+
             Swal.fire({
-                // Get today's date in YYYY-MM-DD (for input[type=date])
-                const today = new Date();
-                const yyyy = today.getFullYear();
-                const mm = String(today.getMonth() + 1).padStart(2, "0");
-                const dd = String(today.getDate()).padStart(2, "0");
-                const todayStr = `${yyyy}-${mm}-${dd}`;
+                title: "Apakah Anda yakin?",
+                text: "Ticket ini akan ditutup dan ditandai sebagai selesai.",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonColor: "#d33",
+                cancelButtonColor: "#6c757d",
+                confirmButtonText: "Ya, Tutup!",
+                cancelButtonText: "Batal",
 
-                Swal.fire({
-                    title: "Apakah Anda yakin?",
-                    text: "Ticket ini akan ditutup dan ditandai sebagai selesai.",
-                    icon: "warning",
-                    showCancelButton: true,
-                    confirmButtonColor: "#d33",
-                    cancelButtonColor: "#6c757d",
-                    confirmButtonText: "Ya, Tutup!",
-                    cancelButtonText: "Batal",
+                // Date input
+                input: "date",
+                inputLabel: "Tanggal close tiket",
+                inputValue: todayStr,
 
-                    // Date input
-                    input: "date",
-                    inputLabel: "Tanggal close tiket",
-                    inputValue: todayStr,
-
-                    // Validate: required + not future
-                    preConfirm: (value) => {
-                        if (!value) {
-                            Swal.showValidationMessage("Tanggal close tiket wajib diisi.");
-                            return false;
-                        }
-                        if (value > todayStr) {
-                            Swal.showValidationMessage("Tanggal close tiket tidak boleh di masa depan.");
-                            return false;
-                        }
-                        return value;
+                // Validate: required + not future
+                preConfirm: (value) => {
+                    if (!value) {
+                        Swal.showValidationMessage("Tanggal close tiket wajib diisi.");
+                        return false;
                     }
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        document.getElementById("closeTicketForm2").submit();
+                    if (value > todayStr) {
+                        Swal.showValidationMessage("Tanggal close tiket tidak boleh di masa depan.");
+                        return false;
                     }
-                });
+                    return value;
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    document.getElementById("close_date_hidden_2").value = result.value;
+                    document.getElementById("closeTicketForm2").submit();
+                }
             });
+        });
     </script>
     <script>
-            document.addEventListener('DOMContentLoaded', function () {
-                const nominalInputs = document.querySelectorAll('.nominal-input');
-                if (!nominalInputs.length) return;
+        document.addEventListener('DOMContentLoaded', function () {
+            const nominalInputs = document.querySelectorAll('.nominal-input');
+            if (!nominalInputs.length) return;
 
-                function formatRupiah(angka) {
-                    if (!angka && angka !== 0) return '';
-                    let number = parseFloat(angka);
-                    if (isNaN(number)) return '';
-                    return new Intl.NumberFormat('id-ID', {
-                        style: 'currency',
-                        currency: 'IDR',
-                        minimumFractionDigits: 0
-                    }).format(number);
+            function formatRupiah(angka) {
+                if (!angka && angka !== 0) return '';
+                let number = parseFloat(angka);
+                if (isNaN(number)) return '';
+                return new Intl.NumberFormat('id-ID', {
+                    style: 'currency',
+                    currency: 'IDR',
+                    minimumFractionDigits: 0
+                }).format(number);
+            }
+
+            function unformatRupiah(rupiah) {
+                return rupiah.replace(/[^\d]/g, '');
+            }
+
+            nominalInputs.forEach(input => {
+                const rawValue = input.getAttribute('data-raw');
+                if (rawValue) {
+                    input.value = formatRupiah(rawValue);
                 }
 
-                function unformatRupiah(rupiah) {
-                    return rupiah.replace(/[^\d]/g, '');
-                }
-
-                nominalInputs.forEach(input => {
-                    const rawValue = input.getAttribute('data-raw');
-                    if (rawValue) {
-                        input.value = formatRupiah(rawValue);
-                    }
-
-                    input.addEventListener('focus', function () {
-                        this.value = unformatRupiah(this.value);
-                    });
-
-                    input.addEventListener('blur', function () {
-                        this.value = formatRupiah(this.value);
-                    });
-
-                    // on submit, form harus mengembalikan semua nominal
-                    const form = input.closest('form');
-                    if (form && !form.dataset.rupiahListenerAdded) {
-                        form.dataset.rupiahListenerAdded = true;
-
-                        form.addEventListener('submit', function () {
-                            nominalInputs.forEach(i => {
-                                i.value = unformatRupiah(i.value);
-                            });
-                        });
-                    }
+                input.addEventListener('focus', function () {
+                    this.value = unformatRupiah(this.value);
                 });
+
+                input.addEventListener('blur', function () {
+                    this.value = formatRupiah(this.value);
+                });
+
+                // on submit, form harus mengembalikan semua nominal
+                const form = input.closest('form');
+                if (form && !form.dataset.rupiahListenerAdded) {
+                    form.dataset.rupiahListenerAdded = true;
+
+                    form.addEventListener('submit', function () {
+                        nominalInputs.forEach(i => {
+                            i.value = unformatRupiah(i.value);
+                        });
+                    });
+                }
             });
+        });
     </script>
 </body>
 

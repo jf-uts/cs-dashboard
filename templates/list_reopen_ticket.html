@@ -512,72 +512,59 @@
                                         <div>
                                             <form id="closeNomorTicketForm-{{ nomor_ticket.id }}" method="POST"
                                                 action="{{ url_for('close_nomor_ticket', nomor_ticket_id=nomor_ticket.id) }}">
-                                                <input type="hidden" name="select_closed_date"
-                                                    id="selectClosedDateInput-{{ nomor_ticket.id }}">
+
+                                                <input type="hidden" name="close_date"
+                                                    id="close_date_hidden-{{ nomor_ticket.id }}">
+
                                                 <button type="button" class="btn btn-danger"
                                                     id="closeNomorTicketBtn-{{ nomor_ticket.id }}">
                                                     Close Ticket
                                                 </button>
                                             </form>
 
-
-                                            <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
                                             <script>
                                                 document.getElementById("closeNomorTicketBtn-{{ nomor_ticket.id }}")?.addEventListener("click", function () {
-                                                    // Get today's date in YYYY-MM-DD (for input[type=date])
-            const today = new Date();
-            const yyyy = today.getFullYear();
-            const mm = String(today.getMonth() + 1).padStart(2, "0");
-            const dd = String(today.getDate()).padStart(2, "0");
-            const todayStr = `${yyyy}-${mm}-${dd}`;
+                                                    const today = new Date();
+                                                    const todayStr = today.toISOString().slice(0, 10);
 
-            Swal.fire({
-                title: "Apakah Anda yakin?",
-                text: "Ticket ini akan ditutup dan ditandai sebagai selesai.",
-                icon: "warning",
-                showCancelButton: true,
-                confirmButtonColor: "#d33",
-                cancelButtonColor: "#6c757d",
-                confirmButtonText: "Ya, Tutup!",
-                cancelButtonText: "Batal",
+                                                    Swal.fire({
+                                                        title: "Apakah Anda yakin?",
+                                                        text: "Ticket ini akan ditutup dan ditandai sebagai selesai.",
+                                                        icon: "warning",
+                                                        showCancelButton: true,
+                                                        confirmButtonColor: "#d33",
+                                                        cancelButtonColor: "#6c757d",
+                                                        confirmButtonText: "Ya, Tutup!",
+                                                        cancelButtonText: "Batal",
 
-                // Date input
-                input: "date",
-                inputLabel: "Tanggal close tiket",
-                inputValue: todayStr,
+                                                        html: `
+    <label for="close_date" style="display:block; text-align:left; margin:8px 0 4px;">
+      Tanggal close tiket
+    </label>
+    <input id="close_date" type="date" class="swal2-input" value="${todayStr}" max="${todayStr}" style="display:block;">
+  `,
 
-                // Validate: required + not future
-                preConfirm: (value) => {
-                    if (!value) {
-                        Swal.showValidationMessage("Tanggal close tiket wajib diisi.");
-                        return false;
-                    }
-                    if (value > todayStr) {
-                        Swal.showValidationMessage("Tanggal close tiket tidak boleh di masa depan.");
-                        return false;
-                    }
-                    return value;
-                }
+                                                        preConfirm: () => {
+                                                            const value = document.getElementById("close_date").value;
+
+                                                            if (!value) {
+                                                                Swal.showValidationMessage("Tanggal close tiket wajib diisi.");
+                                                                return false;
+                                                            }
+                                                            if (value > todayStr) {
+                                                                Swal.showValidationMessage("Tanggal close tiket tidak boleh di masa depan.");
+                                                                return false;
+                                                            }
+                                                            return value;
+                                                        }
                                                     }).then((result) => {
                                                         if (result.isConfirmed) {
-                                                            const form = document.getElementById("closeNomorTicketForm-{{ nomor_ticket.id }}");
-                                                            if (!form) return;
-
-                                                            const existing = form.querySelector('input[name="select_closed_date"]');
-                                                            if (existing) existing.remove();
-
-                                                            const hidden = document.createElement("input");
-                                                            hidden.type = "hidden";
-                                                            hidden.name = "select_closed_date";
-                                                            hidden.value = result.value;
-                                                            form.appendChild(hidden);
-
-                                                            form.submit();
+                                                            document.getElementById("close_date_hidden-{{ nomor_ticket.id }}").value = result.value;
+                                                            document.getElementById("closeNomorTicketForm-{{ nomor_ticket.id }}").submit();
                                                         }
                                                     });
                                                 });
                                             </script>
-
                                         </div>
                                     </div>
                                 </div>
@@ -1342,25 +1329,6 @@
     <script src="../static/assets/js/custom/modals/create-app.js"></script>
     <script src="../static/assets/js/custom/modals/upgrade-plan.js"></script>
     <script>
-        $(function () {
-            $('input[name="date_range"]').daterangepicker({
-                autoUpdateInput: false,
-                locale: {
-                    cancelLabel: 'Clear',
-                    format: 'YYYY-MM-DD'
-                }
-            });
-
-            $('input[name="date_range"]').on('apply.daterangepicker', function (ev, picker) {
-                $(this).val(picker.startDate.format('YYYY-MM-DD') + ' - ' + picker.endDate.format('YYYY-MM-DD'));
-            });
-
-            $('input[name="date_range"]').on('cancel.daterangepicker', function (ev, picker) {
-                $(this).val('');
-            });
-        });
-    </script>
-    <script>
         document.querySelectorAll('.status-select').forEach(select => {
             select.addEventListener('change', function () {
                 const ticketId = this.dataset.ticketId;
@@ -1526,8 +1494,6 @@
             });
         });
     </script>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 
 </body>
 
