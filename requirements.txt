@@ -1,0 +1,16 @@
+APScheduler
+Flask
+Flask-Login
+Flask-SQLAlchemy
+Flask-Migrate
+Flask-APScheduler
+Werkzeug
+SQLAlchemy
+pandas
+python-dotenv
+pytz
+PyMySQL
+
+flask db init 
+flask db migrate -m "initial migrate"
+flask db upgrade
