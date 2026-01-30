@@ -524,54 +524,40 @@
                                             <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
                                             <script>
                                                 document.getElementById("closeNomorTicketBtn-{{ nomor_ticket.id }}")?.addEventListener("click", function () {
-                                                    const today = new Date();
-                                                    const yyyy = today.getFullYear();
-                                                    const mm = String(today.getMonth() + 1).padStart(2, "0");
-                                                    const dd = String(today.getDate()).padStart(2, "0");
-                                                    const todayStr = `${yyyy}-${mm}-${dd}`;
+                                                    // Get today's date in YYYY-MM-DD (for input[type=date])
+            const today = new Date();
+            const yyyy = today.getFullYear();
+            const mm = String(today.getMonth() + 1).padStart(2, "0");
+            const dd = String(today.getDate()).padStart(2, "0");
+            const todayStr = `${yyyy}-${mm}-${dd}`;
 
-                                                    Swal.fire({
-                                                        title: "Apakah Anda yakin?",
-                                                        icon: "warning",
-                                                        showCancelButton: true,
-                                                        confirmButtonText: "Ya, Tutup!",
-                                                        cancelButtonText: "Batal",
-                                                        html: `
-    <label style="display:block; text-align:left; margin-top:8px;">
-      Tanggal close tiket
-    </label>
-    <input type="text"
-      class="form-control form-control-solid ps-12 swal2-input"
-      id="date_range_input"
-      placeholder="Pilih tanggal"
-      value="${todayStr}"
-      style="display:block;"
-    />
-  `,
-                                                        didOpen: () => {
-                                                            // initialize datepicker here (next step)
-                                                            didOpen: () => {
-                                                                flatpickr("#date_range_input", {
-                                                                    dateFormat: "Y-m-d",
-                                                                    defaultDate: todayStr,
-                                                                    maxDate: todayStr,
-                                                                    allowInput: true
-                                                                });
-                                                            }
+            Swal.fire({
+                title: "Apakah Anda yakin?",
+                text: "Ticket ini akan ditutup dan ditandai sebagai selesai.",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonColor: "#d33",
+                cancelButtonColor: "#6c757d",
+                confirmButtonText: "Ya, Tutup!",
+                cancelButtonText: "Batal",
 
-                                                        },
-                                                        preConfirm: () => {
-                                                            const v = document.getElementById("date_range_input").value.trim();
-                                                            if (!v) {
-                                                                Swal.showValidationMessage("Tanggal close tiket wajib diisi.");
-                                                                return false;
-                                                            }
-                                                            if (v > todayStr) {
-                                                                Swal.showValidationMessage("Tanggal close tiket tidak boleh di masa depan.");
-                                                                return false;
-                                                            }
-                                                            return v; // should be YYYY-MM-DD
-                                                        }
+                // Date input
+                input: "date",
+                inputLabel: "Tanggal close tiket",
+                inputValue: todayStr,
+
+                // Validate: required + not future
+                preConfirm: (value) => {
+                    if (!value) {
+                        Swal.showValidationMessage("Tanggal close tiket wajib diisi.");
+                        return false;
+                    }
+                    if (value > todayStr) {
+                        Swal.showValidationMessage("Tanggal close tiket tidak boleh di masa depan.");
+                        return false;
+                    }
+                    return value;
+                }
                                                     }).then((result) => {
                                                         if (result.isConfirmed) {
                                                             const form = document.getElementById("closeNomorTicketForm-{{ nomor_ticket.id }}");
